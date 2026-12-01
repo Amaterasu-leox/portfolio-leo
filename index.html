@@ -381,12 +381,16 @@
         <div class="scratchpad">
             <div class="scratchpad-header">
                 <span class="scratchpad-title">// QUICK_NOTES.txt</span>
-                <span class="scratchpad-status is-saved" role="status" aria-live="polite">SAVED</span>
-                <button type="button" class="scratchpad-clear">Clear</button>
+                <span class="scratchpad-status is-saved" role="status" aria-live="polite">ENREGISTRÉ</span>
+                <button type="button" class="scratchpad-btn scratchpad-copy">Copier</button>
+                <button type="button" class="scratchpad-btn scratchpad-clear">Effacer</button>
             </div>
             <label data-i18n="notes.notes-rapides" for="scratchpad-text" class="sr-only">Notes rapides</label>
             <textarea data-i18n-attr="placeholder:notes.tape-ici-idees-todo-snippets" id="scratchpad-text" class="scratchpad-text" rows="8" spellcheck="false"
                 placeholder="// tape ici : idées, todo, snippets…"></textarea>
+            <div class="scratchpad-footer">
+                <span class="scratchpad-count" aria-hidden="true">0 car.</span>
+            </div>
         </div>
     </section>
 
