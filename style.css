@@ -2316,9 +2316,14 @@ a {
 /* Projet phare : texte à gauche, fenêtre d'application à droite */
 .showcase {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); /* colonne texte un peu plus large : les 2 boutons tiennent sur une ligne */
+    align-items: stretch; /* la carte prend la hauteur du texte ; les boutons s'alignent sur son bas */
     gap: 3rem;
+}
+
+.showcase-copy {
+    display: flex;
+    flex-direction: column;
 }
 
 .section .showcase-subtitle {
@@ -2332,15 +2337,26 @@ a {
     margin-top: 1.5rem;
 }
 
+/* Boutons en bas à gauche, côte à côte ; ils passent à la ligne si la place manque */
 .showcase-buttons {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
-    margin-top: 2rem;
+    gap: 0.75rem 1rem;
+    margin-top: auto;
+    padding-top: 2rem;
+}
+
+.showcase-buttons .btn {
+    width: auto; /* jamais pleine largeur : la taille suit le texte */
+    padding: 0.7rem 1.15rem;
+    font-size: 0.95rem;
+    white-space: nowrap;
 }
 
 /* Fenêtre de navigateur : bordure soignée, ombre portée, légère perspective */
 .showcase-window {
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     border-radius: 14px;
     border: 1px solid var(--border);
@@ -2391,6 +2407,9 @@ a {
 }
 
 .window-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     padding: 1.25rem;
 }
 
@@ -2419,6 +2438,7 @@ a {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    margin-bottom: 1rem;
     list-style: none;
 }
 
@@ -2480,7 +2500,7 @@ a {
 }
 
 .window-code {
-    margin-top: 1rem;
+    margin-top: auto; /* collé au bas de la carte, aligné avec les boutons */
     padding: 0.65rem 0.9rem;
     border-radius: 10px;
     background-color: #0f172a;
