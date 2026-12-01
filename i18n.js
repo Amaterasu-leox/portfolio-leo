@@ -603,6 +603,13 @@
         'notes.notes-rapides': { fr: 'Notes rapides', en: 'Quick notes' },
         'notes.un-bloc-notes-pour-jeter': { fr: 'Un bloc-notes pour jeter une idée ou un snippet : tout reste dans votre navigateur, rien n\'est envoyé.', en: 'A notepad to jot down an idea or a snippet: everything stays in your browser, nothing is sent.' },
         'notes.tape-ici-idees-todo-snippets': { fr: '// tape ici : idées, todo, snippets…', en: '// type here: ideas, todo, snippets…' },
+        'notes.saved': { fr: 'ENREGISTRÉ', en: 'SAVED' },
+        'notes.typing': { fr: 'SAISIE...', en: 'TYPING...' },
+        'notes.not-saved': { fr: 'NON ENREGISTRÉ', en: 'NOT SAVED' },
+        'notes.clear': { fr: 'Effacer', en: 'Clear' },
+        'notes.copy': { fr: 'Copier', en: 'Copy' },
+        'notes.copied': { fr: 'Copié', en: 'Copied' },
+        'notes.chars': { fr: '{n} car.', en: '{n} chars' },
 
         // ── showcase ──
         'showcase.projet-phare': { fr: 'Projet phare', en: 'Featured project' },

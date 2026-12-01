@@ -1107,8 +1107,9 @@ function initSystemStatus(reducedMotion) {
 
 /**
  * Notes rapides : sauvegarde automatique du texte dans localStorage ('forcefabric-scratchpad'),
- * 500 ms après la dernière frappe, et restauration au chargement. « Clear » demande une
- * confirmation (second clic dans les 3 secondes).
+ * 500 ms après la dernière frappe, et restauration au chargement. « Effacer » demande une
+ * confirmation (second clic dans les 3 secondes) ; « Copier » place le texte dans le presse-papiers.
+ * Les libellés suivent le sélecteur FR / EN (clés notes.* de i18n.js).
  */
 function initScratchpad() {
     const root = document.querySelector('.scratchpad');
@@ -1117,17 +1118,61 @@ function initScratchpad() {
     const textarea = root.querySelector('.scratchpad-text');
     const status = root.querySelector('.scratchpad-status');
     const clearButton = root.querySelector('.scratchpad-clear');
+    const copyButton = root.querySelector('.scratchpad-copy');
+    const counter = root.querySelector('.scratchpad-count');
 
     const STORAGE_KEY = 'forcefabric-scratchpad';
     const DEBOUNCE = 500;
     const CONFIRM_DELAY = 3000;
+    const COPY_FEEDBACK_DELAY = 1500;
     let saveTimer;
     let confirmTimer;
+    let copyTimer;
+    let state = 'saved';
+    let copyState = ''; // '', 'copied' ou 'failed'
 
-    function setStatus(state) {
-        const labels = { saved: 'SAVED', typing: 'TYPING...', error: 'NOT SAVED' };
-        status.textContent = labels[state];
-        status.className = `scratchpad-status is-${state}`;
+    // Tous les libellés sont recalculés ici : appelé à l'init et à chaque changement de langue FR / EN
+    function renderLabels() {
+        status.textContent = tr(`notes.${state === 'error' ? 'not-saved' : state}`);
+        copyButton.textContent = copyState === 'copied' ? tr('notes.copied')
+            : copyState === 'failed' ? tr('js.copy-failed') : tr('notes.copy');
+        clearButton.textContent = clearButton.classList.contains('is-confirming') ? tr('js.confirm-clear') : tr('notes.clear');
+        counter.textContent = tr('notes.chars', { n: textarea.value.length.toLocaleString(window.i18n.locale()) });
+    }
+
+    function setStatus(next) {
+        state = next;
+        status.className = `scratchpad-status is-${next}`;
+        renderLabels();
+    }
+
+    function setCopyState(next) {
+        clearTimeout(copyTimer);
+        copyState = next;
+        copyButton.classList.toggle('is-copied', next === 'copied');
+        copyButton.classList.toggle('is-failed', next === 'failed');
+        renderLabels();
+        if (next) copyTimer = setTimeout(() => setCopyState(''), COPY_FEEDBACK_DELAY);
+    }
+
+    /** Copie via l'API Clipboard, avec repli execCommand (contexte non sécurisé, ancien navigateur). */
+    async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (e) { /* on tente le repli */ }
+        }
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        helper.setAttribute('readonly', '');
+        helper.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+        document.body.appendChild(helper);
+        helper.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        helper.remove();
+        return ok;
     }
 
     function save() {
@@ -1142,14 +1187,21 @@ function initScratchpad() {
     function resetConfirm() {
         clearTimeout(confirmTimer);
         clearButton.classList.remove('is-confirming');
-        clearButton.textContent = 'Clear';
+        renderLabels();
     }
 
     try {
         textarea.value = localStorage.getItem(STORAGE_KEY) || '';
     } catch (e) {
-        setStatus('error');
+        state = 'error';
     }
+    setStatus(state);
+    onLangChange(renderLabels);
+
+    copyButton.addEventListener('click', async () => {
+        if (!textarea.value) return; // rien à copier
+        setCopyState((await copyText(textarea.value)) ? 'copied' : 'failed');
+    });
 
     textarea.addEventListener('input', () => {
         setStatus('typing');
@@ -1169,7 +1221,7 @@ function initScratchpad() {
     clearButton.addEventListener('click', () => {
         if (!clearButton.classList.contains('is-confirming')) {
             clearButton.classList.add('is-confirming');
-            clearButton.textContent = tr('js.confirm-clear');
+            renderLabels();
             confirmTimer = setTimeout(resetConfirm, CONFIRM_DELAY);
             return;
         }

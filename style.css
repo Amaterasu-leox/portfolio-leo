@@ -109,6 +109,8 @@ a {
 .reading-progress-bar {
     height: 100%;
     width: 100%;
+    /* invisible tant qu'on n'a pas défilé : sinon le halo (box-shadow) laisse une tache cyan en haut à gauche */
+    opacity: clamp(0, calc(var(--progress, 0) * 300), 1);
     /* largeur (et non scaleX) : l'arrondi du bout reste net, rien n'est écrasé ni coupé à gauche */
     width: calc(var(--progress, 0) * 100%);
     background: linear-gradient(90deg, var(--accent), #8b5cf6);
@@ -3203,7 +3205,7 @@ html.has-custom-cursor:has(dialog[open]) a {
     --state: #ef4444;
 }
 
-.scratchpad-clear {
+.scratchpad-btn {
     padding: 0.2rem 0.7rem;
     border: 1px solid var(--border);
     border-radius: 6px;
@@ -3214,11 +3216,22 @@ html.has-custom-cursor:has(dialog[open]) a {
     transition: color 0.2s, border-color 0.2s, background-color 0.2s;
 }
 
-.scratchpad-clear:hover,
-.scratchpad-clear:focus-visible {
+.scratchpad-btn:hover,
+.scratchpad-btn:focus-visible {
     border-color: var(--accent);
     color: var(--accent);
     outline: none;
+}
+
+.scratchpad-copy.is-copied {
+    border-color: #22c55e;
+    background-color: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
+}
+
+.scratchpad-copy.is-failed {
+    border-color: #ef4444;
+    color: #ef4444;
 }
 
 .scratchpad-clear.is-confirming {
@@ -3244,4 +3257,19 @@ html.has-custom-cursor:has(dialog[open]) a {
 
 .scratchpad-text::placeholder {
     color: var(--text-faint);
+}
+
+/* Pied discret : le compteur reste sous le textarea, loin de la poignée de redimensionnement */
+.scratchpad-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 1.25rem 0.5rem;
+}
+
+.scratchpad-count {
+    color: var(--text-faint);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
 }
